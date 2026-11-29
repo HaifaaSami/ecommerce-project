@@ -1,0 +1,134 @@
+=== Simple Order Management System ===
+
+------------------------------------------
+Current order: none
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 1
+
+  Products:
+   1) Laptop ($1200.00)
+   2) Mouse ($25.00)
+   3) Keyboard ($45.00)
+  Product number: 2
+  Quantity: 2
+  [LOG 22:00:29] createOrder(Mouse, 2) called
+  [LOG 22:00:29] createOrder -> created order #1
+  Created: Order #1 | 2 x Mouse | Total: $50.00 | Payment: not selected | Status: Pending
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 2
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Miss for order #1
+  [Storage] Loading order #1 from storage (slow operation)...
+  [LOG 22:00:29] findOrder -> found, status Pending
+  1) Bank card   2) Cash on delivery   3) PayPal
+  Method: 2
+  Payment method for order #1 set to: Cash on Delivery
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 3
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:29] findOrder -> found, status Pending
+  ---- Checkout started for order #1 ----
+  [Inventory] Mouse: requested 2, available 10 -> OK
+  [COD] Payment confirmed. The courier will collect $52.00 in cash (includes $2.00 COD fee).
+  [STATE] Order #1: Pending -> Paid
+  [Inventory] Reserved 2 x Mouse. Remaining: 8
+  [Shipping] Shipment arranged for order #1. Tracking number: TRK-5001
+  [Notification] To customer of order #1: Payment received via Cash on Delivery. Tracking number: TRK-5001.
+  ---- Checkout finished. Status: Paid ----
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 4
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:29] findOrder -> found, status Paid
+  Order #1 handed to the courier.
+  [STATE] Order #1: Paid -> Shipped
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 5
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:29] findOrder -> found, status Shipped
+  Order #1 delivered to the customer.
+  [STATE] Order #1: Shipped -> Delivered
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 7
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:29] findOrder -> found, status Delivered
+  Order #1 | 2 x Mouse | Total: $50.00 | Payment: Cash on Delivery | Status: Delivered
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 8
+
+Goodbye!

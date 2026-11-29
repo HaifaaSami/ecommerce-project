@@ -1,0 +1,357 @@
+=== Simple Order Management System ===
+
+------------------------------------------
+Current order: none
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 1
+
+  Products:
+   1) Laptop ($1200.00)
+   2) Mouse ($25.00)
+   3) Keyboard ($45.00)
+  Product number: 2
+  Quantity: 1
+  [LOG 22:00:30] createOrder(Mouse, 1) called
+  [LOG 22:00:30] createOrder -> created order #1
+  Created: Order #1 | 1 x Mouse | Total: $25.00 | Payment: not selected | Status: Pending
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 4
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Miss for order #1
+  [Storage] Loading order #1 from storage (slow operation)...
+  [LOG 22:00:30] findOrder -> found, status Pending
+  [ERROR] Cannot ship order #1 because it is Pending. The order must be paid first.
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 5
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Pending
+  [ERROR] Cannot deliver order #1 because it is Pending. The order must be paid first.
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 3
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Pending
+  ---- Checkout started for order #1 ----
+  [Inventory] Mouse: requested 1, available 10 -> OK
+  [ERROR] No payment method selected for order #1. Choose a payment method first.
+  [Notification] To customer of order #1: Checkout failed. Please check your payment method.
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 2
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Pending
+  1) Bank card   2) Cash on delivery   3) PayPal
+  Method: 3
+  PayPal email: me@example.com
+  Payment method for order #1 set to: PayPal (me@example.com)
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 3
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Pending
+  ---- Checkout started for order #1 ----
+  [Inventory] Mouse: requested 1, available 10 -> OK
+  [PayPalAdapter] Converting pay(25.00) -> makeTransaction(value, "USD") for me@example.com
+  [PayPal SDK] Transaction PP-TX-1001 completed: 25.00 USD
+  [STATE] Order #1: Pending -> Paid
+  [Inventory] Reserved 1 x Mouse. Remaining: 9
+  [Shipping] Shipment arranged for order #1. Tracking number: TRK-5001
+  [Notification] To customer of order #1: Payment received via PayPal (me@example.com). Tracking number: TRK-5001.
+  ---- Checkout finished. Status: Paid ----
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 3
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Paid
+  ---- Checkout started for order #1 ----
+  [Inventory] Mouse: requested 1, available 9 -> OK
+  [ERROR] Cannot pay order #1 because it is Paid. The order is already paid; it can be shipped or cancelled.
+  [Notification] To customer of order #1: Checkout failed. Please check your payment method.
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 4
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Paid
+  Order #1 handed to the courier.
+  [STATE] Order #1: Paid -> Shipped
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 6
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Shipped
+  [ERROR] Cannot cancel order #1 because it is Shipped. The order is on its way; it can only be delivered.
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 5
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Shipped
+  Order #1 delivered to the customer.
+  [STATE] Order #1: Shipped -> Delivered
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 4
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Delivered
+  [ERROR] Cannot ship order #1 because it is Delivered. The order is complete (final state).
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 6
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Delivered
+  [ERROR] Cannot cancel order #1 because it is Delivered. The order is complete (final state).
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 7
+
+  [LOG 22:00:30] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:30] findOrder -> found, status Delivered
+  Order #1 | 1 x Mouse | Total: $25.00 | Payment: PayPal (me@example.com) | Status: Delivered
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 1
+
+  Products:
+   1) Laptop ($1200.00)
+   2) Mouse ($25.00)
+   3) Keyboard ($45.00)
+  Product number: 3
+  Quantity: 1
+  [LOG 22:00:30] createOrder(Keyboard, 1) called
+  [LOG 22:00:30] createOrder -> created order #2
+  Created: Order #2 | 1 x Keyboard | Total: $45.00 | Payment: not selected | Status: Pending
+
+------------------------------------------
+Current order: #2
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 2
+
+  [LOG 22:00:30] findOrder(2) called
+  [CACHE] Miss for order #2
+  [Storage] Loading order #2 from storage (slow operation)...
+  [LOG 22:00:30] findOrder -> found, status Pending
+  1) Bank card   2) Cash on delivery   3) PayPal
+  Method: 2
+  Payment method for order #2 set to: Cash on Delivery
+
+------------------------------------------
+Current order: #2
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 3
+
+  [LOG 22:00:30] findOrder(2) called
+  [CACHE] Hit for order #2
+  [LOG 22:00:30] findOrder -> found, status Pending
+  ---- Checkout started for order #2 ----
+  [Inventory] Keyboard: requested 1, available 0 -> NOT ENOUGH STOCK
+  [Notification] To customer of order #2: Sorry, the product is out of stock. Order not paid.
+
+------------------------------------------
+Current order: #2
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 6
+
+  [LOG 22:00:30] findOrder(2) called
+  [CACHE] Hit for order #2
+  [LOG 22:00:30] findOrder -> found, status Pending
+  Order #2 cancelled before payment.
+  [STATE] Order #2: Pending -> Cancelled
+
+------------------------------------------
+Current order: #2
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 7
+
+  [LOG 22:00:30] findOrder(2) called
+  [CACHE] Hit for order #2
+  [LOG 22:00:30] findOrder -> found, status Cancelled
+  Order #2 | 1 x Keyboard | Total: $45.00 | Payment: Cash on Delivery | Status: Cancelled
+
+------------------------------------------
+Current order: #2
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 8
+
+Goodbye!

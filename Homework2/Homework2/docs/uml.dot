@@ -1,0 +1,131 @@
+digraph UML {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.6, splines=spline, compound=true, newrank=true, pad=0.3, bgcolor="white"];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, arrowsize=0.8];
+
+  // ---------- helper: class box ----------
+  Main [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F5F5F5">
+    <tr><td><b>Main</b></td></tr><hr/>
+    <tr><td align="left" balign="left">- orderService : OrderService<br align="left"/>- checkout : CheckoutFacade<br align="left"/>- payPalLib : ExternalPayPalLib</td></tr><hr/>
+    <tr><td align="left" balign="left">+ main(args)<br align="left"/>- createOrder()<br align="left"/>- choosePaymentMethod()</td></tr></table>>];
+
+  Product [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F5F5F5">
+    <tr><td><b>Product</b></td></tr><hr/>
+    <tr><td align="left" balign="left">- name : String<br align="left"/>- price : double</td></tr></table>>];
+
+  // ================= STATE =================
+  subgraph cluster_state {
+    label=<<b>STATE Pattern</b>>; style="rounded,filled"; fillcolor="#E8F1FB"; color="#2F6DB5"; fontcolor="#2F6DB5"; fontsize=14;
+
+    Order [label=<<table border="2" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+      <tr><td><i>«Context»</i></td></tr><tr><td><b>Order</b></td></tr><hr/>
+      <tr><td align="left" balign="left">- id : int<br align="left"/>- quantity : int<br align="left"/>- state : OrderState<br align="left"/>- paymentStrategy : PaymentStrategy</td></tr><hr/>
+      <tr><td align="left" balign="left">+ pay() / ship() / deliver() / cancel()<br align="left"/>+ setState(s : OrderState)<br align="left"/>+ setPaymentStrategy(p : PaymentStrategy)<br align="left"/>+ getAmount() : double</td></tr></table>>];
+
+    OrderState [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+      <tr><td><i>«interface»</i></td></tr><tr><td><b>OrderState</b></td></tr><hr/>
+      <tr><td align="left" balign="left">+ pay(o : Order)<br align="left"/>+ ship(o : Order)<br align="left"/>+ deliver(o : Order)<br align="left"/>+ cancel(o : Order)<br align="left"/>+ getName() : String</td></tr></table>>];
+
+    BaseOrderState [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+      <tr><td><i>«abstract»</i></td></tr><tr><td><b><i>BaseOrderState</i></b></td></tr><hr/>
+      <tr><td align="left" balign="left">default: reject operation<br align="left"/># reject(o, op)<br align="left"/># hint() : String</td></tr></table>>];
+
+    PendingState   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>PendingState</b></td></tr><hr/><tr><td align="left" balign="left">+ pay(o)<br align="left"/>+ cancel(o)</td></tr></table>>];
+    PaidState      [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>PaidState</b></td></tr><hr/><tr><td align="left" balign="left">+ ship(o)<br align="left"/>+ cancel(o)</td></tr></table>>];
+    ShippedState   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>ShippedState</b></td></tr><hr/><tr><td align="left" balign="left">+ deliver(o)</td></tr></table>>];
+    DeliveredState [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>DeliveredState</b></td></tr><hr/><tr><td align="left" balign="left">(final)</td></tr></table>>];
+    CancelledState [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>CancelledState</b></td></tr><hr/><tr><td align="left" balign="left">(final)</td></tr></table>>];
+  }
+
+  // ================= STRATEGY + ADAPTER =================
+  subgraph cluster_strategy {
+    label=<<b>STRATEGY Pattern</b>>; style="rounded,filled"; fillcolor="#EAF6EC"; color="#2E8B57"; fontcolor="#2E8B57"; fontsize=14;
+
+    PaymentStrategy [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+      <tr><td><i>«interface» Strategy</i></td></tr><tr><td><b>PaymentStrategy</b></td></tr><hr/>
+      <tr><td align="left" balign="left">+ pay(amount : double) : boolean</td></tr></table>>];
+    CardPayment [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>CardPayment</b></td></tr><hr/><tr><td align="left" balign="left">- cardNumber : String</td></tr><hr/><tr><td align="left" balign="left">+ pay(amount) : boolean</td></tr></table>>];
+    CashOnDelivery [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>CashOnDelivery</b></td></tr><hr/><tr><td align="left" balign="left">- FEE : double</td></tr><hr/><tr><td align="left" balign="left">+ pay(amount) : boolean</td></tr></table>>];
+
+    subgraph cluster_adapter {
+      label=<<b>ADAPTER Pattern</b>>; style="rounded,filled"; fillcolor="#FFF4E0"; color="#D9822B"; fontcolor="#D9822B"; fontsize=14;
+      PayPalAdapter [label=<<table border="2" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+        <tr><td><i>«Adapter»</i></td></tr><tr><td><b>PayPalAdapter</b></td></tr><hr/>
+        <tr><td align="left" balign="left">- payPal : ExternalPayPalLib<br align="left"/>- email : String</td></tr><hr/>
+        <tr><td align="left" balign="left">+ pay(amount) : boolean</td></tr></table>>];
+      ExternalPayPalLib [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+        <tr><td><i>«Adaptee» (external, not modified)</i></td></tr><tr><td><b>ExternalPayPalLib</b></td></tr><hr/>
+        <tr><td align="left" balign="left">+ makeTransaction(value : double,<br align="left"/>      currency : String) : String</td></tr></table>>];
+    }
+  }
+
+  // ================= FACADE =================
+  subgraph cluster_facade {
+    label=<<b>FACADE Pattern</b>>; style="rounded,filled"; fillcolor="#F3EAFB"; color="#7B3FB5"; fontcolor="#7B3FB5"; fontsize=14;
+    CheckoutFacade [label=<<table border="2" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+      <tr><td><i>«Facade»</i></td></tr><tr><td><b>CheckoutFacade</b></td></tr><hr/>
+      <tr><td align="left" balign="left">- inventory : InventoryService<br align="left"/>- shipping : ShippingService<br align="left"/>- notification : NotificationService</td></tr><hr/>
+      <tr><td align="left" balign="left">+ placeOrder(o : Order) : boolean</td></tr></table>>];
+    InventoryService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>InventoryService</b></td></tr><hr/><tr><td align="left" balign="left">+ isAvailable(p, qty) : boolean<br align="left"/>+ reserve(p, qty)</td></tr></table>>];
+    ShippingService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>ShippingService</b></td></tr><hr/><tr><td align="left" balign="left">+ arrangeShipment(o) : String</td></tr></table>>];
+    NotificationService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>NotificationService</b></td></tr><hr/><tr><td align="left" balign="left">+ notifyCustomer(o, msg)</td></tr></table>>];
+  }
+
+  // ================= DECORATOR =================
+  subgraph cluster_decorator {
+    label=<<b>DECORATOR Pattern</b>>; style="rounded,filled"; fillcolor="#FBEAEA"; color="#B53F3F"; fontcolor="#B53F3F"; fontsize=14;
+    OrderService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+      <tr><td><i>«interface» Component</i></td></tr><tr><td><b>OrderService</b></td></tr><hr/>
+      <tr><td align="left" balign="left">+ createOrder(p : Product, qty : int) : Order<br align="left"/>+ findOrder(id : int) : Order</td></tr></table>>];
+    BasicOrderService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+      <tr><td><i>«ConcreteComponent» (original)</i></td></tr><tr><td><b>BasicOrderService</b></td></tr><hr/>
+      <tr><td align="left" balign="left">- storage : Map&lt;Integer, Order&gt;</td></tr></table>>];
+    OrderServiceDecorator [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+      <tr><td><i>«abstract Decorator»</i></td></tr><tr><td><b><i>OrderServiceDecorator</i></b></td></tr><hr/>
+      <tr><td align="left" balign="left"># wrapped : OrderService</td></tr></table>>];
+    LoggingOrderService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>LoggingOrderService</b></td></tr><hr/><tr><td align="left" balign="left">+ createOrder(..)<br align="left"/>+ findOrder(..)<br align="left"/>- log(msg)</td></tr></table>>];
+    CachingOrderService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td><b>CachingOrderService</b></td></tr><hr/><tr><td align="left" balign="left">- cache : Map&lt;Integer, Order&gt;<br align="left"/>+ findOrder(..)</td></tr></table>>];
+  }
+
+  // ---------- relationships ----------
+  // realization: dashed + hollow triangle ; inheritance: solid + hollow triangle
+  // composition: filled diamond ; aggregation: hollow diamond ; association / dependency: arrows
+
+  // State
+  OrderState -> BaseOrderState [dir=back, arrowtail=onormal, style=dashed];
+  BaseOrderState -> PendingState   [dir=back, arrowtail=onormal];
+  BaseOrderState -> PaidState      [dir=back, arrowtail=onormal];
+  BaseOrderState -> ShippedState   [dir=back, arrowtail=onormal];
+  BaseOrderState -> DeliveredState [dir=back, arrowtail=onormal];
+  BaseOrderState -> CancelledState [dir=back, arrowtail=onormal];
+  Order -> OrderState [arrowtail=odiamond, dir=both, arrowhead=vee, label="  state 1", color="#2F6DB5"];
+  Order -> Product [arrowhead=vee, label=" 1"];
+
+  // Strategy
+  Order -> PaymentStrategy [arrowtail=odiamond, dir=both, arrowhead=vee, label="  paymentStrategy 0..1", color="#2E8B57"];
+  PaymentStrategy -> CardPayment    [dir=back, arrowtail=onormal, style=dashed];
+  PaymentStrategy -> CashOnDelivery [dir=back, arrowtail=onormal, style=dashed];
+  PaymentStrategy -> PayPalAdapter  [dir=back, arrowtail=onormal, style=dashed];
+
+  // Adapter
+  PayPalAdapter -> ExternalPayPalLib [arrowhead=vee, label=" adaptee  calls makeTransaction()", color="#D9822B"];
+
+  // Facade
+  CheckoutFacade -> InventoryService    [arrowtail=diamond, dir=both, arrowhead=vee];
+  CheckoutFacade -> ShippingService     [arrowtail=diamond, dir=both, arrowhead=vee];
+  CheckoutFacade -> NotificationService [arrowtail=diamond, dir=both, arrowhead=vee];
+  CheckoutFacade -> Order [style=dashed, arrowhead=vee, label=" «use» placeOrder(o)", color="#7B3FB5"];
+
+  // Decorator
+  OrderService -> BasicOrderService     [dir=back, arrowtail=onormal, style=dashed];
+  OrderService -> OrderServiceDecorator [dir=back, arrowtail=onormal, style=dashed];
+  OrderServiceDecorator -> LoggingOrderService [dir=back, arrowtail=onormal];
+  OrderServiceDecorator -> CachingOrderService [dir=back, arrowtail=onormal];
+  OrderServiceDecorator -> OrderService [arrowtail=odiamond, dir=both, arrowhead=vee, label=" wraps 1", color="#B53F3F", constraint=false];
+  BasicOrderService -> Order [style=dashed, arrowhead=vee, label=" creates", constraint=false];
+
+  // Main (client)
+  Main -> OrderService     [arrowhead=vee, label=" uses"];
+  Main -> CheckoutFacade   [arrowhead=vee, label=" uses"];
+  Main -> PaymentStrategy  [style=dashed, arrowhead=vee, label=" «create» strategies"];
+}

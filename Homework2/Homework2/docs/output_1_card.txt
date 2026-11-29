@@ -1,0 +1,135 @@
+=== Simple Order Management System ===
+
+------------------------------------------
+Current order: none
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 1
+
+  Products:
+   1) Laptop ($1200.00)
+   2) Mouse ($25.00)
+   3) Keyboard ($45.00)
+  Product number: 1
+  Quantity: 1
+  [LOG 22:00:29] createOrder(Laptop, 1) called
+  [LOG 22:00:29] createOrder -> created order #1
+  Created: Order #1 | 1 x Laptop | Total: $1200.00 | Payment: not selected | Status: Pending
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 2
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Miss for order #1
+  [Storage] Loading order #1 from storage (slow operation)...
+  [LOG 22:00:29] findOrder -> found, status Pending
+  1) Bank card   2) Cash on delivery   3) PayPal
+  Method: 1
+  Card number (16 digits): 1234 5678 9012 3456
+  Payment method for order #1 set to: Bank Card
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 3
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:29] findOrder -> found, status Pending
+  ---- Checkout started for order #1 ----
+  [Inventory] Laptop: requested 1, available 3 -> OK
+  [Card] Charged $1200.00 to card ****3456. Paid now.
+  [STATE] Order #1: Pending -> Paid
+  [Inventory] Reserved 1 x Laptop. Remaining: 2
+  [Shipping] Shipment arranged for order #1. Tracking number: TRK-5001
+  [Notification] To customer of order #1: Payment received via Bank Card. Tracking number: TRK-5001.
+  ---- Checkout finished. Status: Paid ----
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 4
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:29] findOrder -> found, status Paid
+  Order #1 handed to the courier.
+  [STATE] Order #1: Paid -> Shipped
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 5
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:29] findOrder -> found, status Shipped
+  Order #1 delivered to the customer.
+  [STATE] Order #1: Shipped -> Delivered
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 7
+
+  [LOG 22:00:29] findOrder(1) called
+  [CACHE] Hit for order #1
+  [LOG 22:00:29] findOrder -> found, status Delivered
+  Order #1 | 1 x Laptop | Total: $1200.00 | Payment: Bank Card | Status: Delivered
+
+------------------------------------------
+Current order: #1
+1) Create order
+2) Choose payment method
+3) Pay (checkout)
+4) Ship
+5) Deliver
+6) Cancel
+7) Show status
+8) Exit
+Choose: 8
+
+Goodbye!
